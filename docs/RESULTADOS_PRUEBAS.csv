@@ -1,0 +1,9 @@
+﻿ID;Prueba;Esperado;Obtenido;Estado;Entorno y fecha;Evidencia u observación
+ANG-01;Suite Angular;18 pruebas aprobadas;18 aprobadas;APROBADO;"Entorno de edición; 2026-11-28 America/Lima";"Ejecución real; añadir captura local si se requiere"
+ANG-02;Build producción;Compilación y rutas generadas;"Build correcto; 6 rutas prerenderizadas";APROBADO;"Entorno de edición; 2026-11-28 America/Lima";"Verificado; API producción relativa /api"
+ANT-01;Pruebas versión anterior;Correctas;Usuario informó que fueron correctas;REPORTADO POR USUARIO;"Equipo del usuario; sin log adjunto";No sustituye pruebas de esta nueva versión
+UNI-01;EquipoServiceUnitTest;Seis casos correctos;;PENDIENTE;;Maven -Dtest=EquipoServiceUnitTest test
+SQL-01;Agregación nativa;Conteos por estado correctos;;PENDIENTE;;OptimizacionIntegrationTest y comparación MySQL
+TX-01;Rollback del lote;Ningún registro parcial;;PENDIENTE;;Repetir prueba incluida y evidencia MySQL
+DEP-01;Despliegue HTTPS;Servicios saludables y rutas correctas;;PENDIENTE;;verificar-despliegue.ps1
+DEP-02;Persistencia tras reinicio;Registro sigue almacenado;;PENDIENTE;;"Crear registro; reiniciar; consultar nuevamente"

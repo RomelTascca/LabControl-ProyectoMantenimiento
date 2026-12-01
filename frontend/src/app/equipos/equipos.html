@@ -1,0 +1,322 @@
+<main class="pagina">
+  <header class="cabecera">
+    <div>
+      <h1>Equipos</h1>
+      <p>Consulta y administración de equipos por laboratorio.</p>
+    </div>
+
+    <a routerLink="/inicio">Volver al inicio</a>
+  </header>
+
+  @if (mensaje()) {
+    <p class="aviso" [attr.role]="esError() ? 'alert' : 'status'" [class.error]="esError()">
+      {{ mensaje() }}
+    </p>
+  }
+
+  @if (esAdmin()) {
+    <section class="panel">
+      <h2>
+        {{ editandoId() !== null
+          ? 'Editar equipo'
+          : 'Registrar equipo' }}
+      </h2>
+
+      @if (!cargando() && laboratorios().length === 0) {
+        <p>
+          Primero debes registrar un laboratorio.
+          <a routerLink="/laboratorios">Ir a laboratorios</a>
+        </p>
+      }
+
+      <form
+        [formGroup]="formulario"
+        (ngSubmit)="guardar()"
+        novalidate
+      >
+        <fieldset
+          [disabled]="ocupado() || laboratorios().length === 0"
+        >
+          <div class="campos">
+            <div>
+              <label for="codigoPatrimonial">Código patrimonial</label>
+
+              <input
+                id="codigoPatrimonial"
+                formControlName="codigoPatrimonial"
+                maxlength="50"
+              >
+
+              @if (
+                formulario.controls.codigoPatrimonial.touched &&
+                formulario.controls.codigoPatrimonial.invalid
+              ) {
+                <small class="error">
+                  Código obligatorio, máximo 50 caracteres.
+                </small>
+              }
+            </div>
+
+            <div>
+              <label for="nombre">Nombre</label>
+
+              <input
+                id="nombre"
+                formControlName="nombre"
+                maxlength="100"
+              >
+
+              @if (
+                formulario.controls.nombre.touched &&
+                formulario.controls.nombre.invalid
+              ) {
+                <small class="error">
+                  Nombre obligatorio, máximo 100 caracteres.
+                </small>
+              }
+            </div>
+
+            <div>
+              <label for="marca">Marca — opcional</label>
+
+              <input
+                id="marca"
+                formControlName="marca"
+                maxlength="80"
+              >
+            </div>
+
+            <div>
+              <label for="modelo">Modelo — opcional</label>
+
+              <input
+                id="modelo"
+                formControlName="modelo"
+                maxlength="80"
+              >
+            </div>
+
+            <div>
+              <label for="estado">Estado</label>
+
+              <select id="estado" formControlName="estado">
+                @for (estado of estados; track estado) {
+                  <option [ngValue]="estado">{{ estado }}</option>
+                }
+              </select>
+            </div>
+
+            <div>
+              <label for="laboratorioId">Laboratorio</label>
+
+              <select
+                id="laboratorioId"
+                formControlName="laboratorioId"
+              >
+                <option [ngValue]="0">Selecciona un laboratorio</option>
+
+                @for (lab of laboratorios(); track lab.id) {
+                  <option [ngValue]="lab.id">
+                    {{ lab.codigo }} — {{ lab.nombre }}
+                  </option>
+                }
+              </select>
+
+              @if (
+                formulario.controls.laboratorioId.touched &&
+                formulario.controls.laboratorioId.invalid
+              ) {
+                <small class="error">
+                  Selecciona un laboratorio.
+                </small>
+              }
+            </div>
+          </div>
+
+          <div class="acciones">
+            <button type="submit">
+              {{ guardando()
+                ? 'Procesando...'
+                : editandoId() !== null
+                  ? 'Guardar cambios'
+                  : 'Registrar' }}
+            </button>
+
+            @if (editandoId() !== null) {
+              <button
+                type="button"
+                class="secundario"
+                (click)="cancelarEdicion()"
+              >
+                Cancelar edición
+              </button>
+            }
+          </div>
+        </fieldset>
+      </form>
+    </section>
+  }
+
+  <section class="panel">
+    <div class="cabecera">
+      <h2>Listado de equipos</h2>
+
+      <button
+        type="button"
+        [disabled]="ocupado()"
+        (click)="cargar()"
+      >
+        Actualizar
+      </button>
+    </div>
+
+    <div class="filtro">
+      <label for="filtroLaboratorio">Filtrar por laboratorio</label>
+
+      <select
+        id="filtroLaboratorio"
+        #selectorLaboratorio
+        [value]="filtroLaboratorio()"
+        [disabled]="ocupado()"
+        (change)="filtrar(selectorLaboratorio.value)"
+      >
+        <option value="0">Todos los laboratorios</option>
+
+        @for (lab of laboratorios(); track lab.id) {
+          <option [value]="lab.id">{{ lab.nombre }}</option>
+        }
+      </select>
+    </div>
+
+    <aside class="resumen-inventario" aria-label="Resumen del inventario por estado">
+      <p>Inventario por estado {{ filtroLaboratorio() ? 'del laboratorio seleccionado' : 'de todos los laboratorios' }}. Este resumen no aplica la búsqueda ni el filtro de estado.</p>
+      <div class="resumen-tarjetas">
+        @for (fila of resumen(); track fila.estado) {
+          <div><strong>{{ fila.total }}</strong><span>{{ fila.estado }}</span></div>
+        } @empty { <p>Sin equipos registrados.</p> }
+      </div>
+    </aside>
+    <form class="filtros-pagina" (submit)="$event.preventDefault(); buscar(textoBusqueda.value, selectorEstado.value)">
+      <div><label for="busquedaEquipo">Buscar por nombre o código</label>
+      <input id="busquedaEquipo" #textoBusqueda [value]="busqueda()" maxlength="100" [disabled]="ocupado()"></div>
+      <div><label for="estadoFiltro">Estado</label>
+      <select id="estadoFiltro" #selectorEstado [value]="filtroEstado()" [disabled]="ocupado()">
+        <option value="">Todos los estados</option>
+        @for (estado of estados; track estado) { <option [value]="estado">{{ estado }}</option> }
+      </select></div>
+      <button type="submit" [disabled]="ocupado()">Buscar</button>
+    </form>
+    <nav class="paginacion" aria-label="Páginas de equipos">
+      <label for="tamanoPagina">Equipos por página</label>
+      <select id="tamanoPagina" #selectorTamano [value]="tamano()" [disabled]="ocupado()" (change)="cambiarTamano(selectorTamano.value)">
+        <option value="5">5</option><option value="10">10</option><option value="20">20</option><option value="50">50</option>
+      </select>
+      <button type="button" [disabled]="ocupado() || pagina() === 0" (click)="cambiarPagina(pagina() - 1)">Anterior</button>
+      <span aria-live="polite">Página {{ totalPaginas() === 0 ? 0 : pagina() + 1 }} de {{ totalPaginas() }}</span>
+      <button type="button" [disabled]="ocupado() || pagina() + 1 >= totalPaginas()" (click)="cambiarPagina(pagina() + 1)">Siguiente</button>
+    </nav>
+
+    @if (cargando()) {
+      <p>Cargando equipos...</p>
+    } @else {
+      <p aria-live="polite">Total: {{ total() }} equipos. Mostrados en esta página: {{ equipos().length }}.</p>
+
+      <div class="tabla-contenedor">
+        <table>
+          <thead>
+            <tr>
+              <th>Código</th>
+              <th>Nombre</th>
+              <th>Marca / modelo</th>
+              <th>Estado</th>
+              <th>Laboratorio</th>
+
+              @if (esAdmin()) {
+                <th>Acciones</th>
+              }
+            </tr>
+          </thead>
+
+          <tbody>
+            @for (equipo of equiposFiltrados(); track equipo.id) {
+              <tr>
+                <td>{{ equipo.codigoPatrimonial }}</td>
+                <td>{{ equipo.nombre }}</td>
+
+                <td>
+                  {{ equipo.marca || 'Sin marca' }}
+                  /
+                  {{ equipo.modelo || 'Sin modelo' }}
+                </td>
+
+                <td>{{ equipo.estado }}</td>
+
+                <td>
+                  {{ nombreLaboratorio(equipo.laboratorioId) }}
+                </td>
+
+                @if (esAdmin()) {
+                  <td>
+                    <div class="acciones">
+                      <button
+                        type="button"
+                        [disabled]="ocupado()"
+                        (click)="editar(equipo)"
+                      >
+                        Editar
+                      </button>
+
+                      <button
+                        type="button"
+                        class="peligro"
+                        [disabled]="ocupado()"
+                        (click)="solicitarEliminacion(equipo)"
+                      >
+                        Eliminar
+                      </button>
+                    </div>
+                  </td>
+                }
+              </tr>
+            } @empty {
+              <tr>
+                <td [attr.colspan]="esAdmin() ? 6 : 5">
+                  No hay equipos para mostrar.
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+
+    @if (pendienteEliminar(); as equipo) {
+      <div class="confirmacion">
+        <p>
+          ¿Eliminar el equipo
+          <strong>{{ equipo.nombre }}</strong>?
+        </p>
+
+        <div class="acciones">
+          <button
+            type="button"
+            class="peligro"
+            [disabled]="ocupado()"
+            (click)="confirmarEliminacion()"
+          >
+            Confirmar eliminación
+          </button>
+
+          <button
+            type="button"
+            class="secundario"
+            [disabled]="ocupado()"
+            (click)="pendienteEliminar.set(null)"
+          >
+            Cancelar
+          </button>
+        </div>
+      </div>
+    }
+  </section>
+</main>

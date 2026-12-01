@@ -1,0 +1,124 @@
+:host {
+  display: block;
+}
+
+.login-pagina {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  box-sizing: border-box;
+  background: #eef3f9;
+  font-family: Arial, sans-serif;
+}
+
+.login-panel {
+  width: 100%;
+  max-width: 440px;
+  padding: 32px;
+  box-sizing: border-box;
+  border-radius: 18px;
+  background: white;
+  box-shadow: 0 12px 35px rgb(16 24 75 / 10%);
+}
+
+h1 {
+  margin: 0 0 12px;
+  color: #10184b;
+  font-size: 28px;
+}
+
+.descripcion {
+  margin-bottom: 28px;
+  color: #526078;
+  line-height: 1.5;
+}
+
+.login-campo {
+  margin-bottom: 20px;
+}
+
+label {
+  display: block;
+  margin-bottom: 8px;
+  font-weight: bold;
+  color: #23314b;
+}
+
+input {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  padding: 12px;
+  border: 1px solid #a8b5c8;
+  border-radius: 8px;
+  font: inherit;
+}
+
+input:focus-visible,
+button:focus-visible {
+  outline: 3px solid #7ba7ff;
+  outline-offset: 2px;
+}
+
+.password-fila {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.password-fila input {
+  flex: 1;
+}
+
+.boton-ver {
+  padding: 10px;
+  border: 0;
+  border-radius: 8px;
+  background: #edf2fb;
+  color: #10184b;
+  cursor: pointer;
+}
+
+.boton-ingresar {
+  width: 100%;
+  padding: 13px;
+  border: 0;
+  border-radius: 8px;
+  background: #10184b;
+  color: white;
+  font: inherit;
+  cursor: pointer;
+}
+
+.boton-ingresar:hover {
+  background: #202e78;
+}
+
+.boton-ingresar:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+
+.login-error {
+  display: block;
+  margin-top: 8px;
+  color: #b42318;
+}
+
+.login-exito {
+  color: #176b3a;
+}
+
+.resumen-usuario {
+  margin-top: 20px;
+}
+
+@media (max-width: 480px) {
+  .login-panel {
+    padding: 24px;
+  }
+}
+.registro-enlace { text-align: center; margin-top: 1.5rem; }
+.registro-enlace a { color: #13235b; font-weight: 700; text-decoration: underline; }
+.registro-enlace a:focus-visible { outline: 3px solid #4263a6; outline-offset: 4px; }

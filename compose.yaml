@@ -1,0 +1,56 @@
+name: labcontrol
+services:
+  db:
+    image: mysql:8.4
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: mantenimiento_laboratorios_db
+      MYSQL_USER: labcontrol
+      MYSQL_PASSWORD: ${DB_PASSWORD:?Preparar .env}
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:?Preparar .env}
+    volumes:
+      - datos_mysql:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "MYSQL_PWD=$$MYSQL_PASSWORD mysql -h 127.0.0.1 -u$$MYSQL_USER -D $$MYSQL_DATABASE -e 'SELECT 1' >/dev/null 2>&1"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+  backend:
+    build:
+      context: .
+      dockerfile: despliegue/Dockerfile.backend
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      DB_URL: jdbc:mysql://db:3306/mantenimiento_laboratorios_db?allowPublicKeyRetrieval=true&useSSL=false
+      DB_USER: labcontrol
+      DB_PASSWORD: ${DB_PASSWORD:?Preparar .env}
+      JWT_SECRET: ${JWT_SECRET:?Preparar .env}
+      PUBLIC_ORIGIN: ${PUBLIC_ORIGIN:-https://localhost:8443}
+      JPA_DDL_MODE: ${JPA_DDL_MODE:-validate}
+      BOOTSTRAP_ADMIN_ENABLED: ${BOOTSTRAP_ADMIN_ENABLED:-false}
+      BOOTSTRAP_ADMIN_USERNAME: ${BOOTSTRAP_ADMIN_USERNAME:-}
+      BOOTSTRAP_ADMIN_PASSWORD: ${BOOTSTRAP_ADMIN_PASSWORD:-}
+      BOOTSTRAP_ADMIN_EMAIL: ${BOOTSTRAP_ADMIN_EMAIL:-}
+  web:
+    build:
+      context: .
+      dockerfile: despliegue/Dockerfile.web
+    restart: unless-stopped
+    depends_on:
+      backend:
+        condition: service_healthy
+    environment:
+      PUBLIC_ORIGIN: ${PUBLIC_ORIGIN:-https://localhost:8443}
+      HTTPS_PORT: ${HTTPS_PORT:-8443}
+      NGINX_ENVSUBST_FILTER: PUBLIC_ORIGIN|HTTPS_PORT
+    ports:
+      - "127.0.0.1:${HTTP_PORT:-8088}:80"
+      - "127.0.0.1:${HTTPS_PORT:-8443}:443"
+    volumes:
+      - ./despliegue/certs:/etc/nginx/certs:ro
+volumes:
+  datos_mysql:

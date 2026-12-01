@@ -1,0 +1,9 @@
+**/node_modules
+**/target
+**/dist
+**/.angular
+**/.git
+.env
+**/certs
+**/*.p12
+**/*.key

@@ -1,0 +1,9 @@
+# Secrets y archivos generados
+.env
+despliegue/certs/*
+!despliegue/certs/.gitkeep
+**/target/
+**/node_modules/
+**/dist/
+**/.angular/
+evidencias-locales/

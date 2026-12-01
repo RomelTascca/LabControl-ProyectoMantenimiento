@@ -1,0 +1,307 @@
+<main class="pagina">
+  <header class="cabecera">
+    <div>
+      <h1>Solicitudes de mantenimiento</h1>
+      <p>
+        Usuario: {{ auth.username() }} · Rol: {{ auth.rol() }}
+      </p>
+    </div>
+
+    <a routerLink="/inicio">Volver al inicio</a>
+  </header>
+
+  @if (mensaje()) {
+    <p class="aviso" [attr.role]="esError() ? 'alert' : 'status'" [class.error]="esError()">
+      {{ mensaje() }}
+    </p>
+  }
+
+  @if (puedeRegistrar()) {
+    <section class="panel">
+      <h2>
+        {{ editandoId() !== null
+          ? 'Editar solicitud'
+          : 'Registrar incidencia' }}
+      </h2>
+
+      @if (!cargando() && equipos().length === 0) {
+        <p>
+          No hay equipos disponibles.
+          Consulta con el administrador para registrar uno.
+        </p>
+      }
+
+      <form
+        [formGroup]="formulario"
+        (ngSubmit)="guardar()"
+        novalidate
+      >
+        <fieldset
+          [disabled]="ocupado() || equipos().length === 0"
+        >
+          <div class="campos">
+            @if (editandoId() === null) {
+              <div>
+                <label for="equipoId">Equipo</label>
+
+                <select id="equipoId" formControlName="equipoId">
+                  <option [ngValue]="0">Selecciona un equipo</option>
+
+                  @for (equipo of equipos(); track equipo.id) {
+                    <option [ngValue]="equipo.id">
+                      {{ equipo.codigoPatrimonial }}
+                      — {{ equipo.nombre }}
+                    </option>
+                  }
+                </select>
+
+                @if (
+                  formulario.controls.equipoId.touched &&
+                  formulario.controls.equipoId.invalid
+                ) {
+                  <small class="error">Selecciona un equipo.</small>
+                }
+              </div>
+            }
+
+            <div>
+              <label for="prioridad">Prioridad</label>
+
+              <select id="prioridad" formControlName="prioridad">
+                @for (prioridad of prioridades; track prioridad) {
+                  <option [ngValue]="prioridad">
+                    {{ prioridad }}
+                  </option>
+                }
+              </select>
+            </div>
+          </div>
+
+          <div class="descripcion-campo">
+            <label for="descripcion">Descripción de la incidencia</label>
+
+            <textarea
+              id="descripcion"
+              formControlName="descripcion"
+              rows="4"
+              maxlength="1000"
+              placeholder="Describe la falla del equipo"
+            ></textarea>
+
+            @if (
+              formulario.controls.descripcion.touched &&
+              formulario.controls.descripcion.invalid
+            ) {
+              <small class="error">
+                Descripción obligatoria, máximo 1000 caracteres.
+              </small>
+            }
+          </div>
+
+          <div class="acciones">
+            <button type="submit">
+              {{ guardando()
+                ? 'Procesando...'
+                : editandoId() !== null
+                  ? 'Guardar cambios'
+                  : 'Registrar incidencia' }}
+            </button>
+
+            @if (editandoId() !== null) {
+              <button
+                type="button"
+                class="secundario"
+                (click)="cancelarEdicion()"
+              >
+                Cancelar edición
+              </button>
+            }
+          </div>
+        </fieldset>
+      </form>
+    </section>
+  }
+
+  <section class="panel">
+    <div class="cabecera">
+      <h2>
+        {{ esAdmin()
+          ? 'Todas las solicitudes'
+          : auth.rol() === 'TECNICO'
+            ? 'Solicitudes asignadas'
+            : 'Mis solicitudes' }}
+      </h2>
+
+      <button
+        type="button"
+        [disabled]="ocupado()"
+        (click)="cargar()"
+      >
+        Actualizar listado
+      </button>
+    </div>
+
+    <div class="filtro">
+      <label for="filtroEstado">Filtrar por estado</label>
+
+      <select
+        id="filtroEstado"
+        #selectorEstado
+        [value]="filtroEstado()"
+        [disabled]="ocupado()"
+        (change)="filtrar(selectorEstado.value)"
+      >
+        <option value="">Todos los estados</option>
+
+        @for (estado of estados; track estado) {
+          <option [value]="estado">{{ estado }}</option>
+        }
+      </select>
+    </div>
+
+    @if (cargando()) {
+      <p>Cargando solicitudes...</p>
+    } @else {
+      <p>Total mostrado: {{ solicitudesFiltradas().length }}</p>
+
+      <div class="tarjetas">
+        @for (solicitud of solicitudesFiltradas(); track solicitud.id) {
+          <article>
+            <div class="cabecera">
+              <h3>Solicitud #{{ solicitud.id }}</h3>
+
+              <span
+                class="estado"
+                [class.finalizada]="solicitud.estado === 'FINALIZADA'"
+                [class.en-proceso]="solicitud.estado === 'EN_PROCESO'"
+              >
+                {{ solicitud.estado }}
+              </span>
+            </div>
+
+            <p>
+              <strong>Equipo:</strong>
+              {{ nombreEquipo(solicitud.equipoId) }}
+            </p>
+
+            <p>
+              <strong>Prioridad:</strong>
+              {{ solicitud.prioridad }}
+            </p>
+
+            <p>
+              <strong>Solicitante ID:</strong>
+              {{ solicitud.solicitanteId }}
+            </p>
+
+            <p>
+              <strong>Técnico:</strong>
+              {{ nombreTecnico(solicitud.tecnicoId) }}
+            </p>
+
+            <p class="descripcion">{{ solicitud.descripcion }}</p>
+
+            @if (esAdmin() && solicitud.estado === 'PENDIENTE') {
+              <div class="asignacion">
+                <label [for]="'tecnico-' + solicitud.id">
+                  Seleccionar técnico
+                </label>
+
+                <select
+                  [id]="'tecnico-' + solicitud.id"
+                  #selectorTecnico
+                  [value]="solicitud.tecnicoId ?? 0"
+                  [disabled]="ocupado()"
+                >
+                  <option value="0">Selecciona un técnico</option>
+
+                  @for (tecnico of tecnicos(); track tecnico.id) {
+                    <option [value]="tecnico.id">
+                      {{ tecnico.nombre }} ({{ tecnico.username }})
+                    </option>
+                  }
+                </select>
+
+                <button
+                  type="button"
+                  [disabled]="ocupado() || tecnicos().length === 0"
+                  (click)="asignarTecnico(
+                    solicitud,
+                    selectorTecnico.value
+                  )"
+                >
+                  Asignar técnico
+                </button>
+
+                @if (tecnicos().length === 0) {
+                  <small>No hay técnicos activos disponibles.</small>
+                }
+              </div>
+            }
+
+            <div class="acciones">
+              @if (puedeEditar(solicitud)) {
+                <button
+                  type="button"
+                  [disabled]="ocupado()"
+                  (click)="editar(solicitud)"
+                >
+                  Editar
+                </button>
+
+                <button
+                  type="button"
+                  class="peligro"
+                  [disabled]="ocupado()"
+                  (click)="solicitarEliminacion(solicitud)"
+                >
+                  Eliminar
+                </button>
+              }
+
+              @if (puedeAtender(solicitud)) {
+                <button
+                  type="button"
+                  [disabled]="ocupado()"
+                  (click)="avanzarEstado(solicitud)"
+                >
+                  {{ solicitud.estado === 'PENDIENTE'
+                    ? 'Iniciar atención'
+                    : 'Finalizar mantenimiento' }}
+                </button>
+              }
+            </div>
+          </article>
+        } @empty {
+          <p>No hay solicitudes para mostrar.</p>
+        }
+      </div>
+    }
+
+    @if (pendienteEliminar(); as solicitud) {
+      <div class="confirmacion">
+        <p>¿Eliminar la solicitud #{{ solicitud.id }}?</p>
+
+        <div class="acciones">
+          <button
+            type="button"
+            class="peligro"
+            [disabled]="ocupado()"
+            (click)="confirmarEliminacion()"
+          >
+            Confirmar eliminación
+          </button>
+
+          <button
+            type="button"
+            class="secundario"
+            [disabled]="ocupado()"
+            (click)="pendienteEliminar.set(null)"
+          >
+            Cancelar
+          </button>
+        </div>
+      </div>
+    }
+  </section>
+</main>

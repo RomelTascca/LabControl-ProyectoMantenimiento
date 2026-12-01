@@ -1,0 +1,162 @@
+/* COLORES */
+$azul: #10184b;
+$amarillo: #ffba2d;
+
+/* CONTENEDOR PRINCIPAL */
+.auth-container {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  min-height: 100vh;
+  background: #f5f7ff;
+}
+
+/* IMAGEN IZQUIERDA */
+.auth-ilustracion {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #e3eaff;
+  padding: 30px;
+}
+
+.auth-ilustracion img {
+  width: 100%;
+  max-width: 600px;
+}
+
+/* FORMULARIO DERECHO */
+.auth-formulario {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 30px;
+}
+
+/* TARJETA AMARILLA */
+.auth-card {
+  width: 100%;
+  max-width: 450px;
+  padding: 35px;
+  background: $amarillo;
+  border-radius: 20px;
+}
+
+.auth-card h1 {
+  text-align: center;
+  color: $azul;
+}
+
+.subtitulo {
+  text-align: center;
+  margin-bottom: 25px;
+}
+
+/* CAMPOS */
+.campo {
+  margin-bottom: 15px;
+}
+
+.campo label {
+  display: block;
+  margin-bottom: 5px;
+  font-weight: bold;
+}
+
+.input-box {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px;
+  background: white;
+  border-radius: 10px;
+}
+
+.input-box input {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  outline: none;
+  background: transparent;
+}
+
+.icono {
+  font-size: 18px;
+}
+
+.btn-ojo {
+  border: none;
+  background: transparent;
+  cursor: pointer;
+}
+
+/* ERRORES */
+.error {
+  display: block;
+  color: red;
+  font-size: 12px;
+}
+
+/* BOTÓN REGISTRAR */
+.btn-principal {
+  width: 100%;
+  padding: 14px;
+  margin-top: 15px;
+  background: $azul;
+  color: white;
+  border: none;
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+.btn-principal:hover {
+  background: #202e78;
+}
+
+/* MENSAJES Y ENLACES */
+.mensaje {
+  text-align: center;
+  margin-top: 15px;
+}
+
+.enlace {
+  text-align: center;
+  margin-top: 20px;
+}
+
+.enlace a {
+  color: $azul;
+  font-weight: bold;
+}
+
+.opciones-login {
+  display: flex;
+  justify-content: space-between;
+}
+
+.ayuda-texto {
+  color: #4c5264;
+}
+
+.login-card {
+  padding-top: 45px;
+  padding-bottom: 45px;
+}
+
+/* ADAPTACIÓN A CELULARES */
+@media (max-width: 768px) {
+  .auth-container {
+    grid-template-columns: 1fr;
+  }
+
+  .auth-ilustracion {
+    display: none;
+  }
+
+  .auth-formulario {
+    padding: 20px;
+  }
+
+  .auth-card {
+    padding: 25px;
+  }
+}

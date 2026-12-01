@@ -1,0 +1,111 @@
+<main class="login-pagina">
+  <section class="login-panel">
+
+    <h1>{{ titulo }}</h1>
+    <p class="descripcion">
+      Accede para gestionar las incidencias y el mantenimiento.
+    </p>
+
+    @if (!accesoCorrecto()) {
+      <form
+        [formGroup]="formulario"
+        (ngSubmit)="ingresar()"
+        novalidate
+      >
+        <div class="login-campo">
+          <label for="username">Usuario</label>
+
+          <input
+            id="username"
+            type="text"
+            formControlName="username"
+            autocomplete="username"
+            placeholder="Ingresa tu usuario"
+            maxlength="50"
+          >
+
+          @if (
+            formulario.controls.username.touched &&
+            formulario.controls.username.invalid
+          ) {
+            <small class="login-error">
+              Ingresa un usuario de hasta 50 caracteres.
+            </small>
+          }
+        </div>
+
+        <div class="login-campo">
+          <label for="password">Contraseña</label>
+
+          <div class="password-fila">
+            <input
+              id="password"
+              [type]="mostrarPassword() ? 'text' : 'password'"
+              formControlName="password"
+              autocomplete="current-password"
+              placeholder="Ingresa tu contraseña"
+            >
+
+            <button
+              type="button"
+              class="boton-ver"
+              (click)="cambiarVisibilidad()"
+              [attr.aria-label]="
+                mostrarPassword()
+                  ? 'Ocultar contraseña'
+                  : 'Mostrar contraseña'
+              "
+            >
+              {{ mostrarPassword() ? 'Ocultar' : 'Ver' }}
+            </button>
+          </div>
+
+          @if (
+            formulario.controls.password.touched &&
+            formulario.controls.password.invalid
+          ) {
+            <small class="login-error">
+              Ingresa tu contraseña.
+            </small>
+          }
+        </div>
+
+        <button
+          class="boton-ingresar"
+          type="submit"
+          [disabled]="cargando()"
+        >
+          {{ cargando() ? 'Ingresando...' : 'Iniciar sesión' }}
+        </button>
+      </form>
+      <p class="registro-enlace">¿Nuevo usuario? <a routerLink="/registro">Crear cuenta</a></p>
+    }
+
+    @if (mensaje()) {
+      <p
+        role="status"
+        aria-live="polite"
+        [class.login-error]="!accesoCorrecto()"
+        [class.login-exito]="accesoCorrecto()"
+      >
+        {{ mensaje() }}
+      </p>
+    }
+
+    @if (accesoCorrecto()) {
+      <div class="resumen-usuario">
+        <p>Usuario: <strong>{{ auth.username() }}</strong></p>
+        <p>Rol: <strong>{{ auth.rol() }}</strong></p>
+
+        <button
+          type="button"
+          class="boton-ingresar"
+          (click)="salir()"
+        >
+          Cerrar sesión
+        </button>
+      </div>
+    }
+
+  </section>
+</main>
